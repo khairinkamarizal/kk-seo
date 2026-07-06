@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: KK-SEO
- * Description: A WordPress SEO command center foundation with modular audits, metadata, schema, reports, and AI visibility controls.
+ * Description: Automation-first WordPress SEO infrastructure for metadata, schema, sitemaps, image alt text, robots.txt, and llms.txt.
  * Plugin URI: https://www.khairin.xyz
- * Version: 1.0.0
+ * Version: 1.2.0
  * Author: Khairinkamarizal
  * Author URI: https://www.khair.ink
  * Text Domain: kk-seo
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KSEO_VERSION', '1.0.0' );
+define( 'KSEO_VERSION', '1.2.0' );
 define( 'KSEO_DB_VERSION', '1.0.0' );
 define( 'KSEO_PLUGIN_FILE', __FILE__ );
 define( 'KSEO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );

@@ -261,6 +261,150 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 
 		<div class="kseo-settings-panel">
+			<h2><?php esc_html_e( 'Automation', 'kk-seo' ); ?></h2>
+
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Default Behavior', 'kk-seo' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="kseo_settings[automation][auto_description_on_save]" value="1" <?php checked( ! empty( $settings['automation']['auto_description_on_save'] ) ); ?> />
+							<?php esc_html_e( 'Generate missing descriptions on save', 'kk-seo' ); ?>
+						</label>
+						<br />
+						<label>
+							<input type="checkbox" name="kseo_settings[automation][auto_fill_on_upload]" value="1" <?php checked( ! empty( $settings['automation']['auto_fill_on_upload'] ) ); ?> />
+							<?php esc_html_e( 'Generate missing alt text on upload', 'kk-seo' ); ?>
+						</label>
+						<br />
+						<label>
+							<input type="checkbox" name="kseo_settings[automation][overwrite_existing_values]" value="1" <?php checked( ! empty( $settings['automation']['overwrite_existing_values'] ) ); ?> />
+							<?php esc_html_e( 'Overwrite existing SEO values', 'kk-seo' ); ?>
+						</label>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">
+						<label for="kseo-description-max-length"><?php esc_html_e( 'Description Max Length', 'kk-seo' ); ?></label>
+					</th>
+					<td>
+						<input
+							type="number"
+							id="kseo-description-max-length"
+							class="small-text"
+							min="80"
+							max="320"
+							name="kseo_settings[automation][description_max_length]"
+							value="<?php echo esc_attr( (string) $settings['automation']['description_max_length'] ); ?>"
+						/>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">
+						<label for="kseo-image-alt-template"><?php esc_html_e( 'Image Alt Template', 'kk-seo' ); ?></label>
+					</th>
+					<td>
+						<input
+							type="text"
+							id="kseo-image-alt-template"
+							class="large-text"
+							name="kseo_settings[automation][image_alt_template]"
+							value="<?php echo esc_attr( $settings['automation']['image_alt_template'] ); ?>"
+						/>
+						<p class="description"><?php esc_html_e( 'Use %post_title% for parent page context.', 'kk-seo' ); ?></p>
+					</td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="kseo-settings-panel">
+			<h2><?php esc_html_e( 'Sitemap And Robots.txt', 'kk-seo' ); ?></h2>
+
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Enabled Post Types', 'kk-seo' ); ?></th>
+					<td>
+						<?php foreach ( $post_types as $post_type ) : ?>
+							<?php $post_type_object = get_post_type_object( $post_type ); ?>
+							<label>
+								<input
+									type="checkbox"
+									name="kseo_settings[sitemap][enabled_post_types][]"
+									value="<?php echo esc_attr( $post_type ); ?>"
+									<?php checked( empty( $settings['sitemap']['enabled_post_types'] ) || in_array( $post_type, $settings['sitemap']['enabled_post_types'], true ) ); ?>
+								/>
+								<?php echo esc_html( $post_type_object ? $post_type_object->labels->name : $post_type ); ?>
+							</label>
+							<br />
+						<?php endforeach; ?>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">
+						<label for="kseo-robots-disallow"><?php esc_html_e( 'Robots Disallow Paths', 'kk-seo' ); ?></label>
+					</th>
+					<td>
+						<textarea
+							id="kseo-robots-disallow"
+							class="large-text"
+							rows="4"
+							name="kseo_settings[sitemap][robots_disallow]"
+						><?php echo esc_textarea( $settings['sitemap']['robots_disallow'] ); ?></textarea>
+						<p class="description"><?php esc_html_e( 'Add one path per line. KK-SEO adds the sitemap reference automatically.', 'kk-seo' ); ?></p>
+					</td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="kseo-settings-panel">
+			<h2><?php esc_html_e( 'llms.txt', 'kk-seo' ); ?></h2>
+
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row">
+						<label for="kseo-llms-summary"><?php esc_html_e( 'Site Summary', 'kk-seo' ); ?></label>
+					</th>
+					<td>
+						<textarea
+							id="kseo-llms-summary"
+							class="large-text"
+							rows="3"
+							name="kseo_settings[llms][site_summary]"
+						><?php echo esc_textarea( $settings['llms']['site_summary'] ); ?></textarea>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">
+						<label for="kseo-llms-pages"><?php esc_html_e( 'Important Page IDs', 'kk-seo' ); ?></label>
+					</th>
+					<td>
+						<input
+							type="text"
+							id="kseo-llms-pages"
+							class="regular-text"
+							name="kseo_settings[llms][important_pages]"
+							value="<?php echo esc_attr( $settings['llms']['important_pages'] ); ?>"
+						/>
+						<p class="description"><?php esc_html_e( 'Comma-separated page IDs. Leave empty to auto-select published pages.', 'kk-seo' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">
+						<label for="kseo-llms-policy"><?php esc_html_e( 'AI Crawler Policy', 'kk-seo' ); ?></label>
+					</th>
+					<td>
+						<textarea
+							id="kseo-llms-policy"
+							class="large-text"
+							rows="3"
+							name="kseo_settings[llms][crawler_policy]"
+						><?php echo esc_textarea( $settings['llms']['crawler_policy'] ); ?></textarea>
+					</td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="kseo-settings-panel">
 			<h2><?php esc_html_e( 'Modules', 'kk-seo' ); ?></h2>
 			<p><?php esc_html_e( 'Enable only the features this site needs. Disabled modules remain dormant.', 'kk-seo' ); ?></p>
 

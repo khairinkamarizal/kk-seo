@@ -234,7 +234,7 @@ class KSEO_Audit_Engine {
 	}
 
 	/**
-	 * Runs MVP checks for one post.
+	 * Runs coverage and quality checks for one post.
 	 *
 	 * @param WP_Post $post Post object.
 	 * @return array<int,array<string,string>>
@@ -243,30 +243,31 @@ class KSEO_Audit_Engine {
 		$post_id     = (int) $post->ID;
 		$content     = (string) $post->post_content;
 		$issues      = array();
-		$title       = KSEO_Meta_Manager::get_title( $post_id );
-		$description = KSEO_Meta_Manager::get_description( $post_id );
+		$values      = KSEO_Meta_Manager::get_post_values( $post_id );
+		$title       = $values['title'];
+		$description = $values['description'];
 		$h1_count    = self::count_h1_tags( $content );
 		$missing_alt = self::count_missing_image_alt( $content );
 		$link_count  = self::count_internal_links( $content );
 
 		if ( '' === trim( $title ) ) {
-			$issues[] = self::issue( 'missing_title', 'on_page', 'critical', __( 'Missing SEO title', 'kk-seo' ), __( 'Add a clear, unique SEO title for this page.', 'kk-seo' ) );
+			$issues[] = self::issue( 'missing_title', 'metadata', 'warning', __( 'SEO title missing: can auto-generate from template', 'kk-seo' ), __( 'Preview a generated title or add a custom title before publishing.', 'kk-seo' ) );
 		} else {
-			$issues[] = self::issue( 'title_present', 'on_page', 'passed', __( 'SEO title found', 'kk-seo' ), __( 'No action needed.', 'kk-seo' ) );
+			$issues[] = self::issue( 'title_present', 'metadata', 'passed', __( 'SEO title present', 'kk-seo' ), __( 'No action needed.', 'kk-seo' ) );
 		}
 
 		if ( '' === trim( $description ) ) {
-			$issues[] = self::issue( 'missing_description', 'on_page', 'warning', __( 'Missing meta description', 'kk-seo' ), __( 'Add a concise page summary for search snippets and social previews.', 'kk-seo' ) );
+			$issues[] = self::issue( 'missing_description', 'metadata', 'warning', __( 'Meta description missing: can auto-generate', 'kk-seo' ), __( 'Generate a description from the page content and review it before applying.', 'kk-seo' ) );
 		} else {
-			$issues[] = self::issue( 'description_present', 'on_page', 'passed', __( 'Meta description found', 'kk-seo' ), __( 'No action needed.', 'kk-seo' ) );
+			$issues[] = self::issue( 'description_present', 'metadata', 'passed', __( 'Meta description present', 'kk-seo' ), __( 'No action needed.', 'kk-seo' ) );
 		}
 
 		if ( 0 === $h1_count ) {
-			$issues[] = self::issue( 'missing_h1', 'content', 'critical', __( 'Missing H1 heading', 'kk-seo' ), __( 'Add one visible H1 that describes the page topic.', 'kk-seo' ) );
+			$issues[] = self::issue( 'missing_h1', 'content', 'notice', __( 'Primary heading not detected: review content structure', 'kk-seo' ), __( 'Confirm the template or page builder outputs one primary visible heading.', 'kk-seo' ) );
 		} elseif ( $h1_count > 1 ) {
-			$issues[] = self::issue( 'multiple_h1', 'content', 'critical', __( 'Multiple H1 headings found', 'kk-seo' ), __( 'Keep one primary H1 and demote extra H1 headings to H2 or H3.', 'kk-seo' ) );
+			$issues[] = self::issue( 'multiple_h1', 'content', 'notice', __( 'Multiple primary headings detected: review template output', 'kk-seo' ), __( 'Confirm only one H1 represents the page topic.', 'kk-seo' ) );
 		} else {
-			$issues[] = self::issue( 'h1_present', 'content', 'passed', __( 'Single H1 found', 'kk-seo' ), __( 'No action needed.', 'kk-seo' ) );
+			$issues[] = self::issue( 'h1_present', 'content', 'passed', __( 'Primary heading detected', 'kk-seo' ), __( 'No action needed.', 'kk-seo' ) );
 		}
 
 		if ( $missing_alt > 0 ) {
@@ -276,19 +277,37 @@ class KSEO_Audit_Engine {
 				'warning',
 				sprintf(
 					/* translators: %d: missing image alt count. */
-					_n( '%d image is missing alt text', '%d images are missing alt text', $missing_alt, 'kk-seo' ),
+					_n( '%d image alt text missing: can auto-fill', '%d image alt texts missing: can auto-fill', $missing_alt, 'kk-seo' ),
 					$missing_alt
 				),
-				__( 'Add descriptive alt text for meaningful images. Decorative images can use empty alt text intentionally.', 'kk-seo' )
+				__( 'Generate alt text from image, page, and filename context.', 'kk-seo' )
 			);
 		} else {
-			$issues[] = self::issue( 'image_alt_ok', 'image', 'passed', __( 'Image alt text check passed', 'kk-seo' ), __( 'No action needed.', 'kk-seo' ) );
+			$issues[] = self::issue( 'image_alt_ok', 'image', 'passed', __( 'Image alt coverage present', 'kk-seo' ), __( 'No action needed.', 'kk-seo' ) );
 		}
 
 		if ( $link_count < 1 ) {
-			$issues[] = self::issue( 'low_internal_links', 'internal_links', 'warning', __( 'No internal links found', 'kk-seo' ), __( 'Add at least one relevant internal link to help users and crawlers discover related content.', 'kk-seo' ) );
+			$issues[] = self::issue( 'low_internal_links', 'internal_links', 'notice', __( 'Internal link coverage low: review page connections', 'kk-seo' ), __( 'Add relevant internal links when this page should pass authority to related content.', 'kk-seo' ) );
 		} else {
-			$issues[] = self::issue( 'internal_links_present', 'internal_links', 'passed', __( 'Internal links found', 'kk-seo' ), __( 'No action needed.', 'kk-seo' ) );
+			$issues[] = self::issue( 'internal_links_present', 'internal_links', 'passed', __( 'Internal links present', 'kk-seo' ), __( 'No action needed.', 'kk-seo' ) );
+		}
+
+		if ( ! empty( $values['disable_schema'] ) ) {
+			$issues[] = self::issue( 'schema_disabled', 'schema', 'warning', __( 'Schema missing: page-level schema output is disabled', 'kk-seo' ), __( 'Enable schema for this page or confirm another plugin owns JSON-LD output.', 'kk-seo' ) );
+		} else {
+			$issues[] = self::issue( 'schema_available', 'schema', 'passed', __( 'Schema coverage available', 'kk-seo' ), __( 'No action needed.', 'kk-seo' ) );
+		}
+
+		if ( 'noindex' === $values['robots'] ) {
+			$issues[] = self::issue( 'sitemap_excluded_noindex', 'sitemap', 'notice', __( 'Excluded from sitemap: noindex is enabled', 'kk-seo' ), __( 'Keep excluded if intentional, or switch robots to index before refreshing the sitemap.', 'kk-seo' ) );
+		} else {
+			$issues[] = self::issue( 'sitemap_eligible', 'sitemap', 'passed', __( 'Sitemap eligible', 'kk-seo' ), __( 'No action needed.', 'kk-seo' ) );
+		}
+
+		if ( KSEO_Helpers::is_major_seo_plugin_active() ) {
+			$settings = KSEO_Helpers::get_settings();
+			$severity = 'standalone' === $settings['mode'] ? 'warning' : 'notice';
+			$issues[] = self::issue( 'seo_plugin_conflict', 'plugin_conflict', $severity, __( 'SEO plugin conflict detected: duplicate output review recommended', 'kk-seo' ), __( 'Use Companion Mode to avoid duplicate tags, or disable the overlapping SEO plugin before using Standalone Mode.', 'kk-seo' ) );
 		}
 
 		return $issues;
@@ -403,9 +422,14 @@ class KSEO_Audit_Engine {
 	 * @return int
 	 */
 	private static function count_scan_posts() {
+		$post_types = KSEO_Meta_Manager::get_supported_post_types();
+		if ( empty( $post_types ) ) {
+			return 0;
+		}
+
 		$query = new WP_Query(
 			array(
-				'post_type'      => KSEO_Meta_Manager::get_supported_post_types(),
+				'post_type'      => $post_types,
 				'post_status'    => 'publish',
 				'posts_per_page' => 1,
 				'fields'         => 'ids',
@@ -423,9 +447,14 @@ class KSEO_Audit_Engine {
 	 * @return array<int,int>
 	 */
 	private static function get_scan_post_ids( $offset, $limit ) {
+		$post_types = KSEO_Meta_Manager::get_supported_post_types();
+		if ( empty( $post_types ) ) {
+			return array();
+		}
+
 		$query = new WP_Query(
 			array(
-				'post_type'              => KSEO_Meta_Manager::get_supported_post_types(),
+				'post_type'              => $post_types,
 				'post_status'            => 'publish',
 				'posts_per_page'         => $limit,
 				'offset'                 => max( 0, $offset ),

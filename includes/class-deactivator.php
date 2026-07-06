@@ -21,5 +21,6 @@ class KSEO_Deactivator {
 	 */
 	public static function deactivate() {
 		wp_clear_scheduled_hook( 'kseo_scheduled_audit' );
+		flush_rewrite_rules();
 	}
 }

@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once KSEO_PLUGIN_DIR . 'includes/class-helpers.php';
 require_once KSEO_PLUGIN_DIR . 'database/class-schema.php';
+require_once KSEO_PLUGIN_DIR . 'modules/sitemap/class-sitemap-manager.php';
 
 /**
  * Handles activation.
@@ -30,5 +31,9 @@ class KSEO_Activator {
 		KSEO_Schema::install();
 
 		update_option( 'kseo_version', KSEO_VERSION, false );
+
+		$sitemap_manager = new KSEO_Sitemap_Manager();
+		$sitemap_manager->register_rewrites();
+		flush_rewrite_rules();
 	}
 }

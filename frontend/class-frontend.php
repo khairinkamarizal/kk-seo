@@ -29,11 +29,19 @@ class KSEO_Frontend {
 	private $schema_output;
 
 	/**
+	 * Sitemap and AI visibility endpoint service.
+	 *
+	 * @var KSEO_Sitemap_Manager
+	 */
+	private $sitemap_manager;
+
+	/**
 	 * Initializes services.
 	 */
 	public function __construct() {
-		$this->meta_output   = new KSEO_Meta_Output();
-		$this->schema_output = new KSEO_Schema_Output();
+		$this->meta_output     = new KSEO_Meta_Output();
+		$this->schema_output   = new KSEO_Schema_Output();
+		$this->sitemap_manager = new KSEO_Sitemap_Manager();
 	}
 
 	/**
@@ -48,5 +56,6 @@ class KSEO_Frontend {
 
 		$this->meta_output->run();
 		$this->schema_output->run();
+		$this->sitemap_manager->run();
 	}
 }

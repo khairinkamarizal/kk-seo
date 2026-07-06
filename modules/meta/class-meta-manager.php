@@ -49,6 +49,11 @@ class KSEO_Meta_Manager {
 		);
 
 		unset( $post_types['attachment'] );
+		unset( $post_types['elementor_library'] );
+		unset( $post_types['e-landing-page'] );
+		unset( $post_types['wp_template'] );
+		unset( $post_types['wp_template_part'] );
+		unset( $post_types['wp_navigation'] );
 
 		return array_values( $post_types );
 	}
@@ -187,6 +192,49 @@ class KSEO_Meta_Manager {
 		}
 
 		return $description;
+	}
+
+	/**
+	 * Generates a usable meta description from real page content.
+	 *
+	 * @param int $post_id Post ID.
+	 * @param int $max_length Maximum character length.
+	 * @return string
+	 */
+	public static function generate_description( $post_id, $max_length = 155 ) {
+		$description = self::get_post_excerpt_fallback( $post_id );
+		$description = preg_replace( '/\s+/', ' ', $description );
+		$description = trim( (string) $description );
+
+		if ( '' === $description ) {
+			return '';
+		}
+
+		if ( strlen( $description ) <= $max_length ) {
+			return $description;
+		}
+
+		$trimmed = substr( $description, 0, max( 40, $max_length - 1 ) );
+		$trimmed = preg_replace( '/\s+\S*$/', '', $trimmed );
+
+		return trim( (string) $trimmed );
+	}
+
+	/**
+	 * Generates a usable SEO title from the configured title template.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return string
+	 */
+	public static function generate_title( $post_id ) {
+		$settings = KSEO_Helpers::get_settings();
+		$title    = self::render_template( $settings['meta']['default_title_template'], $post_id );
+
+		if ( '' === $title ) {
+			$title = get_the_title( $post_id );
+		}
+
+		return trim( wp_strip_all_tags( (string) $title ) );
 	}
 
 	/**

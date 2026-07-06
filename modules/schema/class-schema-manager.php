@@ -60,6 +60,7 @@ class KSEO_Schema_Manager {
 				self::build_website_schema(),
 				self::build_webpage_schema( $post_id ),
 				! empty( $settings['schema']['enable_breadcrumbs'] ) ? self::build_breadcrumb_schema( $post_id ) : null,
+				self::build_faq_schema( $post_id ),
 			)
 		);
 
@@ -198,6 +199,55 @@ class KSEO_Schema_Manager {
 			'@type'           => 'BreadcrumbList',
 			'@id'             => trailingslashit( get_permalink( $post_id ) ) . '#breadcrumb',
 			'itemListElement' => $items,
+		);
+	}
+
+	/**
+	 * Builds FAQ schema when FAQ-like headings and answers are detected.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return array<string,mixed>|null
+	 */
+	private static function build_faq_schema( $post_id ) {
+		$post = get_post( $post_id );
+		if ( ! $post ) {
+			return null;
+		}
+
+		$content = do_blocks( $post->post_content );
+		preg_match_all( '/<h[2-4][^>]*>([^<]+\?)<\/h[2-4]>\s*<p[^>]*>(.*?)<\/p>/is', $content, $matches, PREG_SET_ORDER );
+
+		if ( empty( $matches ) ) {
+			return null;
+		}
+
+		$entities = array();
+		foreach ( array_slice( $matches, 0, 8 ) as $match ) {
+			$question = trim( wp_strip_all_tags( $match[1] ) );
+			$answer   = trim( wp_strip_all_tags( $match[2] ) );
+
+			if ( '' === $question || '' === $answer ) {
+				continue;
+			}
+
+			$entities[] = array(
+				'@type'          => 'Question',
+				'name'           => $question,
+				'acceptedAnswer' => array(
+					'@type' => 'Answer',
+					'text'  => $answer,
+				),
+			);
+		}
+
+		if ( empty( $entities ) ) {
+			return null;
+		}
+
+		return array(
+			'@type'      => 'FAQPage',
+			'@id'        => trailingslashit( get_permalink( $post_id ) ) . '#faq',
+			'mainEntity' => $entities,
 		);
 	}
 
