@@ -1,0 +1,164 @@
+.kseo-wrap {
+	max-width: 1180px;
+}
+
+.kseo-lede {
+	max-width: 760px;
+	font-size: 15px;
+}
+
+.kseo-dashboard-grid,
+.kseo-module-grid,
+.kseo-toggle-grid {
+	display: grid;
+	gap: 16px;
+}
+
+.kseo-dashboard-grid {
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	margin: 20px 0 28px;
+}
+
+.kseo-module-grid,
+.kseo-toggle-grid {
+	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.kseo-card,
+.kseo-module,
+.kseo-settings-panel {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.kseo-card,
+.kseo-settings-panel {
+	padding: 18px;
+}
+
+.kseo-card h2,
+.kseo-settings-panel h2 {
+	margin-top: 0;
+}
+
+.kseo-metric {
+	margin: 8px 0;
+	color: #1d2327;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.kseo-module {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 12px 14px;
+}
+
+.kseo-module strong {
+	border-radius: 999px;
+	font-size: 12px;
+	padding: 3px 9px;
+}
+
+.kseo-module .is-enabled {
+	background: #edfaef;
+	color: #0a662a;
+}
+
+.kseo-module .is-disabled {
+	background: #f6f7f7;
+	color: #646970;
+}
+
+.kseo-settings-panel {
+	margin: 18px 0;
+}
+
+.kseo-toggle {
+	align-items: center;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	display: flex;
+	gap: 10px;
+	min-height: 42px;
+	padding: 10px 12px;
+}
+
+.kseo-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 22px;
+}
+
+.kseo-actions form,
+.kseo-actions .submit {
+	margin: 0;
+}
+
+.kseo-progress {
+	background: #f0f0f1;
+	border-radius: 999px;
+	height: 10px;
+	overflow: hidden;
+}
+
+.kseo-progress span {
+	background: #2271b1;
+	display: block;
+	height: 100%;
+	transition: width 0.2s ease;
+}
+
+.kseo-audit-table td,
+.kseo-audit-table th {
+	vertical-align: middle;
+}
+
+.kseo-severity {
+	border-radius: 999px;
+	display: inline-block;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+	padding: 3px 9px;
+}
+
+.kseo-severity-critical {
+	background: #fcf0f1;
+	color: #8a2424;
+}
+
+.kseo-severity-warning {
+	background: #fcf9e8;
+	color: #6f4d00;
+}
+
+.kseo-severity-notice {
+	background: #eef5fa;
+	color: #135e96;
+}
+
+.kseo-schema-preview {
+	margin-top: 14px;
+}
+
+.kseo-schema-preview summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.kseo-schema-preview pre {
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	max-height: 320px;
+	overflow: auto;
+	padding: 12px;
+	white-space: pre-wrap;
+}
